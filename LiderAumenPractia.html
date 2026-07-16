@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Liderazgo Aumentado con I.A. · Consulta previa · Practia</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --bg-2:#0f172a;
+    --card:#111a30;
+    --card-2:#0d1526;
+    --stroke:rgba(255,255,255,.10);
+    --stroke-2:rgba(255,255,255,.16);
+    --txt:#eef2ff;
+    --muted:#9fb0d0;
+    --muted-2:#6f80a6;
+    --accent:#7c5cff;
+    --accent-2:#22d3ee;
+    --accent-3:#f472b6;
+    --good:#34d399;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1200px 700px at 12% -10%, rgba(124,92,255,.22), transparent 55%),
+      radial-gradient(1000px 600px at 105% 5%, rgba(34,211,238,.16), transparent 50%),
+      radial-gradient(900px 700px at 50% 120%, rgba(244,114,182,.12), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:44px 22px 90px}
+
+  /* Header */
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;
+    box-shadow:0 8px 26px rgba(124,92,255,.45);
+  }
+  .kicker{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-size:30px;line-height:1.15;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--accent-2),var(--accent),var(--accent-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:15.5px;line-height:1.6;max-width:66ch;margin:0}
+  .pill{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 13px;border:1px solid var(--stroke);border-radius:999px;font-size:13px;color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+
+  /* Progress */
+  .progress{position:sticky;top:0;z-index:20;margin:26px -22px 0;padding:12px 22px;
+    background:linear-gradient(180deg,rgba(11,16,32,.92),rgba(11,16,32,.6));backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--stroke)}
+  .bar{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .4s cubic-bezier(.4,0,.2,1)}
+  .prog-txt{font-size:12px;color:var(--muted-2);margin-top:8px}
+
+  /* Cards */
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--stroke);border-radius:var(--r);
+    padding:26px 24px;margin-top:22px;box-shadow:var(--shadow);
+  }
+  .qhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+  .qnum{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;
+    background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.4);
+    display:grid;place-items:center;font-weight:800;font-size:14px;color:#c9bcff
+  }
+  .qtitle{font-size:18.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  .qsub{color:var(--muted-2);font-size:13px;margin-top:5px}
+
+  /* Option buttons */
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{
+    position:relative;text-align:left;cursor:pointer;width:100%;
+    background:rgba(255,255,255,.02);border:1.5px solid var(--stroke-2);border-radius:14px;
+    padding:16px 18px 16px 52px;color:var(--txt);transition:all .18s ease;font:inherit;
+  }
+  .opt:hover{border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.06);transform:translateY(-1px)}
+  .opt .lab{font-weight:700;font-size:15px;margin-bottom:4px;display:block}
+  .opt .desc{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .opt .tick{
+    position:absolute;left:16px;top:17px;width:22px;height:22px;border-radius:7px;
+    border:1.5px solid var(--stroke-2);display:grid;place-items:center;transition:all .18s
+  }
+  .opt .tick svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:all .18s}
+  .opt[aria-pressed="true"]{
+    border-color:var(--accent);background:linear-gradient(180deg,rgba(124,92,255,.14),rgba(124,92,255,.06));
+    box-shadow:0 0 0 3px rgba(124,92,255,.16)
+  }
+  .opt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
+  .opt[aria-pressed="true"] .tick svg{opacity:1;transform:scale(1)}
+
+  /* Q2 slider */
+  .segwrap{margin-top:6px}
+  .segbar{
+    position:relative;height:58px;border-radius:14px;overflow:hidden;
+    border:1px solid var(--stroke-2);user-select:none;touch-action:none;
+    background:#0a1120
+  }
+  .seg{position:absolute;top:0;bottom:0;display:grid;place-items:center;overflow:hidden;transition:none}
+  .seg .segp{font-weight:800;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .seg .segl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:1px}
+  #segA{background:linear-gradient(180deg,rgba(124,92,255,.55),rgba(124,92,255,.32))}
+  #segB{background:linear-gradient(180deg,rgba(34,211,238,.5),rgba(34,211,238,.28))}
+  #segC{background:linear-gradient(180deg,rgba(244,114,182,.5),rgba(244,114,182,.3))}
+  .handle{
+    position:absolute;top:-4px;bottom:-4px;width:18px;transform:translateX(-9px);z-index:5;
+    cursor:ew-resize;display:grid;place-items:center
+  }
+  .handle::before{content:"";width:4px;height:100%;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.5)}
+  .handle::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .seglegend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .lg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .lg .sw{width:12px;height:12px;border-radius:4px}
+  .hint{color:var(--muted-2);font-size:12.5px;margin-top:12px;display:flex;align-items:center;gap:7px}
+
+  /* Q4 pie */
+  .piewrap{display:flex;flex-direction:column;align-items:center;margin-top:4px}
+  .pie{width:min(320px,86%);height:auto;touch-action:none;user-select:none;overflow:visible}
+  .pieH{fill:#fff;stroke:rgba(0,0,0,.3);stroke-width:1.5;cursor:grab}
+  .pieH:active{cursor:grabbing}
+  .pie-r{stroke:var(--bg);stroke-width:3}
+  .piediv{stroke:var(--bg);stroke-width:3;stroke-linecap:round}
+  .pielabel{font-weight:800;font-size:15px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:3px;stroke-linejoin:round}
+  .pielabel2{font-size:9px;fill:#fff;text-anchor:middle;letter-spacing:.06em;paint-order:stroke;stroke:rgba(0,0,0,.4);stroke-width:2.5px}
+
+  /* Optional free text */
+  textarea{
+    width:100%;margin-top:14px;background:rgba(255,255,255,.02);border:1.5px solid var(--stroke-2);
+    border-radius:12px;color:var(--txt);font:inherit;font-size:14px;padding:13px 15px;resize:vertical;min-height:70px
+  }
+  textarea:focus{outline:none;border-color:rgba(124,92,255,.55)}
+  textarea::placeholder{color:var(--muted-2)}
+
+  /* Send */
+  .send-card{text-align:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:inherit;font-weight:800;font-size:16px;
+    color:#fff;border:none;border-radius:14px;padding:15px 34px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 12px 30px rgba(124,92,255,.4);transition:transform .15s, box-shadow .15s, opacity .2s
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(124,92,255,.5)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-ghost{background:transparent;border:1.5px solid var(--stroke-2);color:var(--muted);box-shadow:none;font-size:13.5px;padding:11px 20px}
+  .btn-ghost:hover{transform:none;box-shadow:none;border-color:var(--stroke-2);color:var(--txt)}
+  .sendnote{color:var(--muted-2);font-size:12.5px;margin-top:14px}
+  .warn{color:#fca5a5;font-size:13px;margin-top:10px;min-height:18px}
+
+  /* Success */
+  .done{display:none;text-align:center;padding:34px 24px}
+  .done.on{display:block;animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .check{width:66px;height:66px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--good),var(--accent-2));display:grid;place-items:center;box-shadow:0 10px 30px rgba(52,211,153,.4)}
+  .foot{text-align:center;color:var(--muted-2);font-size:12px;margin-top:40px}
+  @media (max-width:560px){h1{font-size:24px}.card{padding:22px 17px}.opt{padding-left:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="logo">IA</div>
+      <div>
+        <div class="kicker">Por Federico Fros Campelo</div>
+      </div>
+    </div>
+    <h1>Liderazgo Aumentado con <span class="grad">Inteligencia Artificial</span></h1>
+    <p class="lede">Charly, para empezar a co-construir el programa juntos, me gustaría que me orientes con algunos lineamientos fundamentales. Así, yo ya voy pre-imaginando cómo sería la adaptación para que el programa funcione bien.</p>
+    <span class="pill"><span class="dot"></span> Consulta previa · confidencial · Practia × [Tu nombre]</span>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="progress">
+    <div class="bar"><i id="progFill"></i></div>
+    <div class="prog-txt" id="progTxt">0 de 4 respondidas</div>
+  </div>
+
+  <!-- FORM -->
+  <main id="formArea">
+
+    <!-- Q1 -->
+    <section class="card" data-q="1">
+      <div class="qhead">
+        <div class="qnum">1</div>
+        <div>
+          <div class="qtitle">¿Cuál es el grado de expertise que tienen los 25 participantes (management extendido) con IA?</div>
+        </div>
+      </div>
+      <div class="opts" data-group="expertise">
+        <button type="button" class="opt" aria-pressed="false" data-value="Avanzado">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Avanzado</span>
+          <span class="desc">Todos diseñan agentes permanentemente para dentro de Practia y para los clientes, y todos han hecho Vibe-Code MVPs.</span>
+        </button>
+        <button type="button" class="opt" aria-pressed="false" data-value="Intermedio">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Intermedio</span>
+          <span class="desc">La mayoría crea Projects permanentemente. Pocos han avanzado a capacidades agénticas con expertise. Sólo un par han hecho Vibe-Code MVPs.</span>
+        </button>
+        <button type="button" class="opt" aria-pressed="false" data-value="Bajo">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Bajo</span>
+          <span class="desc">Todos crean Projects y hasta ahí llegaron. Muy pocos han avanzado a agentes y Vibe-Code MVPs.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Q2 -->
+    <section class="card" data-q="2">
+      <div class="qhead">
+        <div class="qnum">2</div>
+        <div>
+          <div class="qtitle">¿Te gustaría que el contenido fuera más estratégico, táctico u operativo?</div>
+          <div class="qsub">Arrastrá los divisores para repartir el 100% entre los tres focos. Siempre suman 100%.</div>
+        </div>
+      </div>
+      <div class="segwrap">
+        <div class="segbar" id="segbar">
+          <div class="seg" id="segA"><div style="text-align:center"><div class="segp" id="pA">33%</div><div class="segl">Estratégico</div></div></div>
+          <div class="seg" id="segB"><div style="text-align:center"><div class="segp" id="pB">33%</div><div class="segl">Táctico</div></div></div>
+          <div class="seg" id="segC"><div style="text-align:center"><div class="segp" id="pC">34%</div><div class="segl">Operativo</div></div></div>
+          <div class="handle" id="h1"></div>
+          <div class="handle" id="h2"></div>
+        </div>
+        <div class="seglegend">
+          <span class="lg"><span class="sw" style="background:#7c5cff"></span> Estratégico</span>
+          <span class="lg"><span class="sw" style="background:#22d3ee"></span> Táctico</span>
+          <span class="lg"><span class="sw" style="background:#f472b6"></span> Operativo</span>
+        </div>
+        <div class="hint">↔ Deslizá los divisores. Doble clic en la barra para volver a 33 / 33 / 34.</div>
+      </div>
+    </section>
+
+    <!-- Q3 -->
+    <section class="card" data-q="3">
+      <div class="qhead">
+        <div class="qnum">3</div>
+        <div>
+          <div class="qtitle">¿Practia está, por governance, condicionada a una suite concreta de tools?</div>
+          <div class="qsub">Esto define con qué herramientas podemos experimentar durante el programa.</div>
+        </div>
+      </div>
+      <div class="opts" data-group="governance">
+        <button type="button" class="opt" aria-pressed="false" data-value="Sí, todo Copilot">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Sí, todo Copilot</span>
+          <span class="desc">El ecosistema está estandarizado sobre Microsoft Copilot.</span>
+        </button>
+        <button type="button" class="opt" aria-pressed="false" data-value="Sí, todo Suite Google">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Sí, todo Suite Google</span>
+          <span class="desc">El ecosistema está estandarizado sobre Google Workspace / Gemini.</span>
+        </button>
+        <button type="button" class="opt" aria-pressed="false" data-value="Sí, pero podemos integrar Claude de Anthropic">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">Sí, pero podemos integrar Claude de Anthropic</span>
+          <span class="desc">Hay una suite de base, pero existe margen para incorporar Claude.</span>
+        </button>
+        <button type="button" class="opt" aria-pressed="false" data-value="No necesariamente — mente abierta para experimentar">
+          <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="lab">No necesariamente — hay margen para probar tools</span>
+          <span class="desc">Podemos ensayar cosas con OpenAI, GumLoop, HeyGen, ElevenLabs, NotebookLM, etc.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Q4 -->
+    <section class="card" data-q="4">
+      <div class="qhead">
+        <div class="qnum">4</div>
+        <div>
+          <div class="qtitle">¿Te gustaría que el tiempo dedicado en los presenciales sea del tipo...?</div>
+          <div class="qsub">Los encuentros presenciales servirán para instalar conversaciones honestas y que los participantes compartan <em>ongoing practices</em> de liderazgo que están haciendo en sus teams, así se benchmarkean los unos a los otros.</div>
+        </div>
+      </div>
+      <div class="piewrap">
+        <svg class="pie" id="pie" viewBox="0 0 240 240" aria-label="Distribución del tiempo presencial">
+          <path class="pie-r" id="pathA" fill="rgba(124,92,255,.55)"></path>
+          <path class="pie-r" id="pathB" fill="rgba(34,211,238,.5)"></path>
+          <path class="pie-r" id="pathC" fill="rgba(244,114,182,.5)"></path>
+          <line class="piediv" id="lineF"></line>
+          <line class="piediv" id="line1"></line>
+          <line class="piediv" id="line2"></line>
+          <text class="pielabel"  id="lblAp"></text>
+          <text class="pielabel2" id="lblAn"></text>
+          <text class="pielabel"  id="lblBp"></text>
+          <text class="pielabel2" id="lblBn"></text>
+          <text class="pielabel"  id="lblCp"></text>
+          <text class="pielabel2" id="lblCn"></text>
+          <circle class="pieH" id="hpie1" r="10"></circle>
+          <circle class="pieH" id="hpie2" r="10"></circle>
+        </svg>
+        <div class="seglegend" style="justify-content:center">
+          <span class="lg"><span class="sw" style="background:#7c5cff"></span> Exposición</span>
+          <span class="lg"><span class="sw" style="background:#22d3ee"></span> Taller</span>
+          <span class="lg"><span class="sw" style="background:#f472b6"></span> Ágora</span>
+        </div>
+        <div class="opts" style="margin-top:16px">
+          <div class="opt" style="cursor:default;padding-left:18px"><span class="lab" style="color:#c9bcff">Exposición</span><span class="desc">Fros Campelo hace <em>inception</em> como Speaker de temas que generen Wow-Moments.</span></div>
+          <div class="opt" style="cursor:default;padding-left:18px"><span class="lab" style="color:#9cf3ff">Taller</span><span class="desc">Se distribuyen recursos tangibles como las <em>Leadership Function Playing Cards</em> (diseñadas por Fros Campelo) y se trabaja con el nuevo framework de Fros Campelo llamado <em>“Leadership Augmentation Canvas”</em>.</span></div>
+          <div class="opt" style="cursor:default;padding-left:18px"><span class="lab" style="color:#ffa8d4">Ágora</span><span class="desc">Se genera un espacio de conversación y debate para compartir experiencias internas en un ambiente cuidado, confidencial y controlado.</span></div>
+        </div>
+        <div class="hint">↻ Arrastrá los dos puntos blancos sobre el borde de la torta. Doble clic para volver a 33 / 33 / 34.</div>
+      </div>
+    </section>
+
+    <!-- Optional note -->
+    <section class="card">
+      <div class="qhead">
+        <div class="qnum">+</div>
+        <div>
+          <div class="qtitle">¿Algo más que quieras que tenga en cuenta? <span style="font-weight:500;color:var(--muted-2)">(opcional)</span></div>
+        </div>
+      </div>
+      <textarea id="note" placeholder="Objetivos concretos, sensibilidades del grupo, casos de uso prioritarios de Practia, fechas..."></textarea>
+    </section>
+
+    <!-- Send -->
+    <section class="card send-card">
+      <button class="btn" id="sendBtn" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        Enviar respuestas
+      </button>
+      <div class="warn" id="warn"></div>
+      <div class="sendnote">Al enviar, tus respuestas quedan registradas de forma confidencial. Nada se comparte con terceros.</div>
+    </section>
+  </main>
+
+  <!-- SUCCESS -->
+  <section class="card done" id="done">
+    <div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06231a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div class="qtitle" style="justify-content:center">¡Gracias, Charly!</div>
+    <p class="lede" style="margin:10px auto 0">Recibí tus definiciones. Con esto empiezo a parametrizar el programa y te escribo para la próxima etapa de co-construcción.</p>
+  </section>
+
+  <div class="foot">Liderazgo Aumentado con I.A. · Consulta de calibración para Practia</div>
+</div>
+
+<script>
+/* ============================================================
+   👉 ÚNICO LUGAR QUE TENÉS QUE TOCAR
+   Pegá, entre las comillas, tu enlace de Formspree.
+   Formspree te lo da cuando creás tu formulario (ver instrucciones).
+   Tiene esta forma:  https://formspree.io/f/abcdwxyz
+   ============================================================ */
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdaqeozd";
+/* ============================================================ */
+
+const state = { expertise:null, governance:null, seg:{a:33,b:33,c:34}, pie:{expo:33,taller:33,agora:34}, note:"" };
+
+/* ---- Option buttons ---- */
+document.querySelectorAll('.opts').forEach(group=>{
+  const key = group.dataset.group;
+  group.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      group.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      state[key] = btn.dataset.value;
+      updateProgress();
+    });
+  });
+});
+
+/* ---- Q2 three-segment slider ---- */
+const bar = document.getElementById('segbar');
+const h1 = document.getElementById('h1'), h2 = document.getElementById('h2');
+let p1 = 33, p2 = 66; // handle positions in % (edges between segments)
+
+function renderSeg(){
+  const a = Math.round(p1);
+  const b = Math.round(p2 - p1);
+  const c = 100 - a - b;
+  state.seg = {a,b,c};
+  document.getElementById('segA').style.left='0%';
+  document.getElementById('segA').style.width=p1+'%';
+  document.getElementById('segB').style.left=p1+'%';
+  document.getElementById('segB').style.width=(p2-p1)+'%';
+  document.getElementById('segC').style.left=p2+'%';
+  document.getElementById('segC').style.width=(100-p2)+'%';
+  h1.style.left=p1+'%';
+  h2.style.left=p2+'%';
+  document.getElementById('pA').textContent=a+'%';
+  document.getElementById('pB').textContent=b+'%';
+  document.getElementById('pC').textContent=c+'%';
+  // hide % label if segment too small
+  document.getElementById('pA').style.opacity = p1<12?0:1;
+  document.getElementById('pB').style.opacity = (p2-p1)<12?0:1;
+  document.getElementById('pC').style.opacity = (100-p2)<12?0:1;
+}
+renderSeg();
+
+let drag=null;
+function xToPct(clientX){
+  const r=bar.getBoundingClientRect();
+  return Math.max(0,Math.min(100,((clientX-r.left)/r.width)*100));
+}
+function startDrag(which){ return (e)=>{ drag=which; e.preventDefault(); }; }
+h1.addEventListener('pointerdown',startDrag('h1'));
+h2.addEventListener('pointerdown',startDrag('h2'));
+window.addEventListener('pointermove',(e)=>{
+  if(!drag) return;
+  const pct=xToPct(e.clientX);
+  const MIN=6; // minimum 6% per segment
+  if(drag==='h1'){ p1=Math.max(MIN,Math.min(pct,p2-MIN)); }
+  else { p2=Math.max(p1+MIN,Math.min(pct,100-MIN)); }
+  renderSeg();
+});
+window.addEventListener('pointerup',()=>{ if(drag){drag=null;updateProgress();} });
+bar.addEventListener('dblclick',()=>{ p1=33;p2=66;renderSeg();updateProgress(); });
+
+/* mark Q2 as "touched" so it counts once user interacts; it always has a valid default */
+let segTouched=false;
+[h1,h2,bar].forEach(el=>el.addEventListener('pointerdown',()=>{segTouched=true;updateProgress();}));
+
+/* ---- Q4 pie (Mercedes-style, 3 draggable sectors) ---- */
+const PC=120, PR=100, PLR=60;           // center, radius, label radius
+const PIE_MIN=22;                        // min degrees per sector (~6%)
+let d1=120, d2=240;                      // draggable divider angles; fixed divider at 0
+let pieTouched=false;
+const svgPie=document.getElementById('pie');
+
+function pt(r,deg){const a=deg*Math.PI/180;return {x:PC+r*Math.sin(a), y:PC-r*Math.cos(a)};}
+function sectorPath(s,e){
+  const p1=pt(PR,s), p2=pt(PR,e), large=(e-s)>180?1:0;
+  return `M ${PC} ${PC} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${PR} ${PR} 0 ${large} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+}
+function setLine(id,deg){const p=pt(PR,deg);const l=document.getElementById(id);l.setAttribute('x1',PC);l.setAttribute('y1',PC);l.setAttribute('x2',p.x.toFixed(2));l.setAttribute('y2',p.y.toFixed(2));}
+function setLabel(pid,nid,name,pct,midDeg){
+  const p=pt(PLR,midDeg);
+  const tp=document.getElementById(pid), tn=document.getElementById(nid);
+  tp.setAttribute('x',p.x.toFixed(2)); tp.setAttribute('y',(p.y-3).toFixed(2)); tp.textContent=pct+'%';
+  tn.setAttribute('x',p.x.toFixed(2)); tn.setAttribute('y',(p.y+11).toFixed(2)); tn.textContent=name;
+}
+function renderPie(){
+  const pa=Math.round(d1/360*100);
+  const pb=Math.round((d2-d1)/360*100);
+  const pc=100-pa-pb;
+  state.pie={expo:pa, taller:pb, agora:pc};
+  document.getElementById('pathA').setAttribute('d',sectorPath(0,d1));
+  document.getElementById('pathB').setAttribute('d',sectorPath(d1,d2));
+  document.getElementById('pathC').setAttribute('d',sectorPath(d2,360));
+  setLine('lineF',0); setLine('line1',d1); setLine('line2',d2);
+  setLabel('lblAp','lblAn','Exposición',pa,d1/2);
+  setLabel('lblBp','lblBn','Taller',pb,(d1+d2)/2);
+  setLabel('lblCp','lblCn','Ágora',pc,(d2+360)/2);
+  const h1p=pt(PR,d1), h2p=pt(PR,d2);
+  document.getElementById('hpie1').setAttribute('cx',h1p.x.toFixed(2)); document.getElementById('hpie1').setAttribute('cy',h1p.y.toFixed(2));
+  document.getElementById('hpie2').setAttribute('cx',h2p.x.toFixed(2)); document.getElementById('hpie2').setAttribute('cy',h2p.y.toFixed(2));
+}
+renderPie();
+
+function pieAngle(clientX,clientY){
+  const r=svgPie.getBoundingClientRect();
+  const x=(clientX-r.left)/r.width*240;
+  const y=(clientY-r.top)/r.height*240;
+  let deg=Math.atan2(x-PC, -(y-PC))*180/Math.PI;
+  if(deg<0) deg+=360;
+  return deg;
+}
+let pdrag=null;
+document.getElementById('hpie1').addEventListener('pointerdown',e=>{pdrag='d1';pieTouched=true;updateProgress();e.preventDefault();});
+document.getElementById('hpie2').addEventListener('pointerdown',e=>{pdrag='d2';pieTouched=true;updateProgress();e.preventDefault();});
+window.addEventListener('pointermove',e=>{
+  if(!pdrag) return;
+  const deg=pieAngle(e.clientX,e.clientY);
+  if(pdrag==='d1'){ d1=Math.max(PIE_MIN,Math.min(deg,d2-PIE_MIN)); }
+  else { d2=Math.max(d1+PIE_MIN,Math.min(deg,360-PIE_MIN)); }
+  renderPie();
+});
+window.addEventListener('pointerup',()=>{ if(pdrag){pdrag=null;updateProgress();} });
+svgPie.addEventListener('dblclick',()=>{ d1=120;d2=240;renderPie();updateProgress(); });
+
+/* ---- Note ---- */
+document.getElementById('note').addEventListener('input',e=>state.note=e.target.value);
+
+/* ---- Progress ---- */
+function answeredCount(){
+  let n=0;
+  if(state.expertise) n++;
+  if(state.governance) n++;
+  if(segTouched) n++;
+  if(pieTouched) n++;
+  return n;
+}
+function updateProgress(){
+  const n=answeredCount();
+  document.getElementById('progFill').style.width=(n/4*100)+'%';
+  document.getElementById('progTxt').textContent=n+' de 4 respondidas';
+  // require Q1 and Q3; Q2 has valid default so it's not blocking
+  const ready = state.expertise && state.governance;
+  document.getElementById('sendBtn').disabled = !ready;
+}
+
+/* ---- Build message body ---- */
+function buildText(){
+  const s=state.seg;
+  return (
+`CONSULTA DE CALIBRACIÓN — Liderazgo Aumentado con I.A. (Practia)
+Respondido por: Charly (CEO, Practia)
+
+1) Grado de expertise del management extendido (25 participantes) con IA:
+   → ${state.expertise || '(sin responder)'}
+
+2) Balance de contenido deseado:
+   → Estratégico: ${s.a}%
+   → Táctico:     ${s.b}%
+   → Operativo:   ${s.c}%
+
+3) Governance / suite de tools:
+   → ${state.governance || '(sin responder)'}
+
+4) Tipo de tiempo en los presenciales:
+   → Exposición: ${state.pie.expo}%
+   → Taller:     ${state.pie.taller}%
+   → Ágora:      ${state.pie.agora}%
+
+Comentario adicional:
+   ${state.note ? state.note : '(sin comentarios)'}
+`);
+}
+function buildHTML(){
+  const s=state.seg;
+  const row=(l,v)=>`<tr><td style="padding:8px 14px;border-bottom:1px solid #eee;color:#555;font-weight:600;width:46%">${l}</td><td style="padding:8px 14px;border-bottom:1px solid #eee;color:#111">${v}</td></tr>`;
+  return `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px">
+  <h2 style="color:#5b3df5;margin:0 0 4px">Liderazgo Aumentado con I.A. — Consulta de Practia</h2>
+  <p style="color:#666;margin:0 0 16px">Respondido por Charly (CEO, Practia)</p>
+  <table style="border-collapse:collapse;width:100%;border:1px solid #eee;border-radius:8px;overflow:hidden">
+    ${row('1 · Expertise del grupo con IA', state.expertise||'—')}
+    ${row('2 · Balance de contenido', `Estratégico ${s.a}% · Táctico ${s.b}% · Operativo ${s.c}%`)}
+    ${row('3 · Governance / tools', state.governance||'—')}
+    ${row('4 · Tiempo en presenciales', `Exposición ${state.pie.expo}% · Taller ${state.pie.taller}% · Ágora ${state.pie.agora}%`)}
+    ${row('Comentario adicional', (state.note||'—').replace(/</g,'&lt;'))}
+  </table></div>`;
+}
+/* ---- Enviar: al clickear, las respuestas te llegan por Formspree ----
+   Charly no manda ningún correo: sólo toca el botón. ------------------ */
+const sendBtn=document.getElementById('sendBtn');
+const warn=document.getElementById('warn');
+sendBtn.addEventListener('click', async ()=>{
+  if(!state.expertise || !state.governance){
+    warn.textContent='Por favor completá las preguntas 1 y 3 antes de enviar.';
+    return;
+  }
+  warn.textContent='';
+  const originalHTML=sendBtn.innerHTML;
+  sendBtn.disabled=true; sendBtn.textContent='Enviando…';
+
+  const s=state.seg, p=state.pie;
+  const data={
+    "Respondido por":"Charly (CEO, Practia)",
+    "1) Expertise del grupo con IA": state.expertise,
+    "2) Estratégico (%)": s.a,
+    "2) Táctico (%)": s.b,
+    "2) Operativo (%)": s.c,
+    "3) Governance / tools": state.governance,
+    "4) Exposición (%)": p.expo,
+    "4) Taller (%)": p.taller,
+    "4) Ágora (%)": p.agora,
+    "Comentario adicional": state.note || "(sin comentarios)",
+    "Resumen": buildText(),
+    "_subject": "Consulta Liderazgo Aumentado con I.A. — Practia (Charly)"
+  };
+
+  try{
+    if(!FORMSPREE_ENDPOINT || FORMSPREE_ENDPOINT.indexOf('PEGA_TU')===0){
+      throw new Error('Falta configurar el enlace de Formspree.');
+    }
+    const r=await fetch(FORMSPREE_ENDPOINT,{
+      method:'POST',
+      headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify(data)
+    });
+    if(r.ok){ showDone(); }
+    else{ throw new Error('El envío no se completó.'); }
+  }catch(e){
+    sendBtn.disabled=false; sendBtn.innerHTML=originalHTML;
+    warn.textContent='No se pudo enviar. Revisá la conexión e intentá otra vez.';
+  }
+});
+
+function showDone(){
+  document.getElementById('formArea').style.display='none';
+  document.querySelector('.progress').style.display='none';
+  document.getElementById('done').classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                       
